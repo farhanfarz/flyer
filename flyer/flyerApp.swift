@@ -10,6 +10,24 @@ import SwiftData
 
 @main
 struct flyerApp: App {
+    @StateObject private var sessionManager: SessionManager
+
+    init() {
+        // Register services once
+        ServiceLocator.bootstrap()
+        // Resolve the shared SessionManager instance from the locator
+        let sharedSession: SessionManager = ServiceLocator.shared.resolve(SessionManager.self)
+        _sessionManager = StateObject(wrappedValue: sharedSession)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environmentObject(sessionManager)
+        }
+        .modelContainer(sharedModelContainer)
+    }
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -22,11 +40,5 @@ struct flyerApp: App {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }()
-
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
-        .modelContainer(sharedModelContainer)
-    }
 }
+
